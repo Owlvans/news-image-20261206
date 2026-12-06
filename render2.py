@@ -10,9 +10,14 @@ through the $50,000 line, a 50-seat dot grid, a 15-region grid, a
 marathon route profile, a slalom slope, derby badges, a rallycross
 loop and an AQI gauge.
 
-Identity stays v1's: cream paper, ink navy, vermilion, teal, gold.
-Layout: masthead, six-figure numbers strip, lead card with a scene
-panel, twelve grid cards each with a visual band at its foot, world
+Owner's V2 direction: stylish single palette (deep petrol, coral,
+saffron, teal, plum on warm ivory, dark masthead band), and MORE
+illustration — every grid card carries a big illustrated panel on
+its right side (about a third of the card, most of its height), so
+the page reads like a picture magazine, not a text newspaper. The
+most striking verified number of each story is set large in its
+panel. Layout: masthead, six-figure numbers strip, lead card with
+a scene panel, twelve grid cards with illustration panels, world
 map with numbered pins beside ALSO ON SUNDAY, DATE CHECK footer.
 The map is drawn on its own layer and pasted in, so no polygon can
 ever paint outside the map box. Deterministic: no clock, no random.
@@ -29,11 +34,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 W = H = 1024
 MX = 20
 
-PAPER = (246, 241, 231)
-INK = (20, 38, 58)
-VERMILION = (200, 64, 42)
-TEAL = (23, 104, 92)
-GOLD = (185, 138, 31)
+PAPER = (250, 246, 238)
+INK = (14, 42, 54)
+PETROL2 = (22, 62, 76)
+VERMILION = (216, 59, 36)
+TEAL = (13, 116, 104)
+GOLD = (224, 152, 32)
+PLUM = (94, 58, 120)
+CREAM_TXT = (250, 246, 238)
+LIGHT_TXT = (196, 222, 218)
 CARD_BG = (255, 255, 255)
 CARD_LINE = (216, 207, 192)
 MUTED = (90, 100, 112)
@@ -41,8 +50,10 @@ BODY = (40, 48, 58)
 MAP_SEA = (15, 47, 61)
 MAP_LAND = (230, 217, 188)
 MAP_LAND_LINE = (201, 185, 143)
-BAND = (243, 238, 226)
+BAND = (240, 243, 240)
 BAND_LINE = (216, 207, 192)
+ACCENTS = [TEAL, VERMILION, GOLD, PLUM]
+TINTS = [(232, 243, 240), (252, 236, 230), (252, 243, 226), (240, 234, 246)]
 
 
 def font(name, size):
@@ -270,161 +281,159 @@ def badge(cx, cy, num, r=9):
            fill=(255, 255, 255))
 
 
-# ---- card visuals (band: bx, by, bw ~290, bh 24) ---------------------------
-def v_f1(bx, by):
-    pts = [(2, 17), (10, 6), (24, 4), (32, 9), (46, 5), (58, 8),
-           (64, 14), (52, 18), (38, 15), (28, 19), (14, 18)]
-    pts = [(bx + x, by + y) for x, y in pts]
-    d.line(pts + [pts[0]], fill=INK, width=2)
-    d.ellipse([bx + 54, by + 5, bx + 60, by + 11], fill=GOLD)
-    d.text((bx + 74, by + 1), "58 LAPS", font=F_BIG, fill=INK)
-    d.text((bx + 74, by + 16), "306.183 KM", font=F_LBL7, fill=MUTED)
+# ---- card visuals: big illustrative panels (px, py, pw=112, ph=78) --------
+def v_f1(px, py):
+    pts = [(6, 34), (16, 14), (36, 8), (48, 18), (70, 10), (88, 16),
+           (96, 28), (76, 36), (54, 30), (40, 38), (20, 37)]
+    pts = [(px + x, py + y) for x, y in pts]
+    d.line(pts + [pts[0]], fill=INK, width=3)
+    d.ellipse([px + 84, py + 12, px + 92, py + 20], fill=GOLD)
+    d.text((px + 4, py + 44), "58 LAPS", font=F_BIG, fill=INK)
     for i, (lab, col) in enumerate([("RB", TEAL), ("MCL", VERMILION)]):
-        yy = by + 2 + i * 11
-        d.text((bx + 148, yy), lab, font=F_LBL7, fill=BODY)
-        d.rectangle([bx + 172, yy + 1, bx + 232, yy + 7], fill=col)
-        d.text((bx + 236, yy), "456", font=F_LBL, fill=INK)
-    d.text((bx + 148, by + 16), "", font=F_LBL7, fill=MUTED)
+        yy = py + 62 + i * 9
+        d.rectangle([px + 4, yy, px + 52, yy + 6], fill=col)
+        d.text((px + 56, yy - 1), lab + " 456", font=F_LBL7, fill=BODY)
 
 
-def v_podiums(bx, by):
+def v_podiums(px, py):
     for i, (name, col) in enumerate([("MELONI", TEAL), ("LE PEN", VERMILION)]):
-        px = bx + 4 + i * 54
-        d.polygon([(px, by + 23), (px + 38, by + 23), (px + 33, by + 16),
-                   (px + 5, by + 16)], fill=col)
-        d.line([px + 19, by + 16, px + 19, by + 9], fill=INK, width=2)
-        d.ellipse([px + 15, by + 3, px + 23, by + 11], fill=INK)
-        d.text((px + 26, by + 4), name, font=F_LBL7, fill=col)
-    d.text((bx + 122, by + 1), "ATREJU · ROME", font=F_BIG, fill=INK)
-    d.text((bx + 122, by + 16), "ON STAGE 16:00 · FIRST MEETING IN ~10 YRS",
-           font=F_LBL7, fill=MUTED)
+        cx = px + 16 + i * 52
+        d.polygon([(cx - 20, py + 66), (cx + 20, py + 66), (cx + 14, py + 50),
+                   (cx - 14, py + 50)], fill=col)
+        d.line([cx, py + 50, cx, py + 34], fill=INK, width=3)
+        d.ellipse([cx - 7, py + 18, cx + 7, py + 32], fill=INK)
+        d.line([cx, py + 38, cx - 14, py + 28], fill=INK, width=3)
+        d.line([cx, py + 38, cx + 14, py + 28], fill=INK, width=3)
+        d.text((cx - F_LBL7.getlength(name) / 2, py + 56), name, font=F_LBL7,
+               fill=(255, 255, 255))
+    d.text((px + 6, py + 2), "ATREJU · 16:00", font=F_LBL, fill=INK)
 
 
-def v_knesset(bx, by):
-    x0, x1 = bx + 2, bx + 196
-    total = 120.0
-    segs = [(48, TEAL), (53, VERMILION), (19, GOLD)]
-    xx = x0
-    for seats, col in segs:
-        wseg = (x1 - x0) * seats / total
-        d.rectangle([xx, by + 6, xx + wseg, by + 14], fill=col)
-        xx += wseg
-    mx61 = x0 + (x1 - x0) * 61 / total
-    d.line([mx61, by + 2, mx61, by + 17], fill=INK, width=2)
-    d.text((mx61 - 8, by + 17), "61", font=F_LBL7, fill=INK)
-    d.text((bx + 204, by + 0), "48 / 120", font=F_BIG, fill=INK)
-    d.text((bx + 204, by + 16), "13 SHORT OF 61", font=F_LBL7, fill=VERMILION)
+def v_knesset(px, py):
+    rows = [("EISENKOT", 48, TEAL), ("NETANYAHU", 53, VERMILION),
+            ("ARAB", 19, GOLD)]
+    for i, (lab, seats, col) in enumerate(rows):
+        yy = py + 6 + i * 16
+        d.text((px + 2, yy), lab, font=F_LBL7, fill=BODY)
+        d.rectangle([px + 2, yy + 8, px + 2 + seats * 1.5, yy + 14], fill=col)
+        d.text((px + 6 + seats * 1.5, yy + 6), str(seats), font=F_LBL,
+               fill=INK)
+    d.text((px + 2, py + 56), "NEEDS 61", font=F_BIG, fill=VERMILION)
+    d.text((px + 66, py + 58), "OF 120", font=F_LBL, fill=MUTED)
 
 
-def v_gambia(bx, by):
+def v_gambia(px, py):
     for i, (name, val, col) in enumerate([("BARROW", 37.9, TEAL),
                                           ("DARBOE", 24.2, GOLD)]):
-        yy = by + 1 + i * 12
-        d.text((bx + 2, yy), name, font=F_LBL7, fill=BODY)
-        d.rectangle([bx + 48, yy + 1, bx + 48 + val * 2.6, yy + 8], fill=col)
-        d.text((bx + 52 + val * 2.6, yy), f"{val}%", font=F_LBL, fill=INK)
-    d.text((bx + 196, by + 1), "RESULTS", font=F_BIG, fill=INK)
-    d.text((bx + 196, by + 16), "DUE TONIGHT · NOV POLL", font=F_LBL7, fill=MUTED)
+        cx = px + 14 + i * 48
+        bh = val * 1.0
+        d.rectangle([cx, py + 52 - bh, cx + 30, py + 52], fill=col)
+        t = f"{val}%"
+        d.text((cx + 15 - F_LBL.getlength(t) / 2, py + 52 - bh - 12), t,
+               font=F_LBL, fill=INK)
+        d.text((cx + 15 - F_LBL7.getlength(name) / 2, py + 55), name,
+               font=F_LBL7, fill=BODY)
+    d.text((px + 2, py + 66), "RESULTS TONIGHT", font=F_LBL7, fill=VERMILION)
 
 
-def v_bitcoin(bx, by):
-    pts = [(4, 4), (34, 6), (64, 3), (94, 9), (124, 8), (154, 14),
-           (184, 13), (214, 19)]
-    pts = [(bx + x, by + y) for x, y in pts]
-    gy = by + 10
-    for xx in range(bx + 2, bx + 222, 6):
+def v_bitcoin(px, py):
+    gy = py + 18
+    for xx in range(px + 2, px + 108, 6):
         d.line([xx, gy, xx + 3, gy], fill=VERMILION, width=1)
-    d.text((bx + 226, by + 5), "$50K · FRI", font=F_LBL7, fill=VERMILION)
-    d.line(pts, fill=INK, width=2)
+    d.text((px + 2, py + 8), "$50K — BROKE FRI", font=F_LBL7, fill=VERMILION)
+    pts = [(4, 26), (22, 28), (40, 24), (58, 34), (76, 33), (94, 44),
+           (104, 50)]
+    pts = [(px + x, py + y) for x, y in pts]
+    d.line(pts, fill=INK, width=3)
     ex, ey = pts[-1]
-    d.ellipse([ex - 3, ey - 3, ex + 3, ey + 3], fill=VERMILION)
-    d.text((bx + 222, by + 14), "$43,168", font=F_BIG, fill=VERMILION)
+    d.ellipse([ex - 4, ey - 4, ex + 4, ey + 4], fill=VERMILION)
+    d.text((px + 2, py + 58), "$43,168", font=font("serif_b", 16), fill=VERMILION)
+    d.text((px + 74, py + 62), "-3.7%", font=F_LBL, fill=BODY)
 
 
-def v_seats(bx, by):
+def v_seats(px, py):
     for r in range(5):
         for c in range(10):
-            cx = bx + 4 + c * 7
-            cy = by + 2 + r * 4.4
-            d.ellipse([cx, cy, cx + 3.4, cy + 3.4], fill=TEAL)
-    d.text((bx + 82, by + 1), "50 SEATS · 227,642 VOTERS", font=F_BIG, fill=INK)
-    d.text((bx + 82, by + 16), "998 STATIONS · POLLS 08:00–18:00", font=F_LBL7,
-           fill=MUTED)
+            cx = px + 8 + c * 9.6
+            cy = py + 4 + r * 8.6
+            d.ellipse([cx, cy, cx + 5.6, cy + 5.6], fill=TEAL)
+    d.text((px + 2, py + 50), "227,642", font=font("serif_b", 16), fill=INK)
+    d.text((px + 2, py + 68), "VOTERS · 50 SEATS", font=F_LBL7, fill=MUTED)
 
 
-def v_peru(bx, by):
+def v_peru(px, py):
     for r in range(3):
         for c in range(5):
-            x0 = bx + 4 + c * 13
-            y0 = by + 2 + r * 7
-            d.rectangle([x0, y0, x0 + 10, y0 + 5], fill=GOLD if (r + c) % 2
-                        else TEAL)
-    d.text((bx + 76, by + 1), "15 REGIONS VOTE SUNDAY", font=F_BIG, fill=INK)
-    d.text((bx + 76, by + 16), "GOVERNORS FOR 2027–2030", font=F_LBL7, fill=MUTED)
+            x0 = px + 8 + c * 19
+            y0 = py + 6 + r * 15
+            d.rounded_rectangle([x0, y0, x0 + 15, y0 + 11], radius=2,
+                                fill=GOLD if (r + c) % 2 else TEAL)
+    d.text((px + 2, py + 54), "15 REGIONS", font=F_BIG, fill=INK)
+    d.text((px + 2, py + 68), "RUNOFFS · 2027–2030", font=F_LBL7, fill=MUTED)
 
 
-def v_marathon(bx, by):
+def v_marathon(px, py):
     pts = []
     for i in range(25):
-        x = 4 + i * 6.4
-        y = 12 - 6 * math.sin(i / 24 * math.pi) + (i % 5) * 0.7
-        pts.append((bx + x, by + y))
-    d.line(pts, fill=TEAL, width=2)
-    d.ellipse([bx + 2, by + 10, bx + 7, by + 15], fill=INK)
+        x = 4 + i * 4.3
+        y = 30 - 16 * math.sin(i / 24 * math.pi) + (i % 5) * 0.8
+        pts.append((px + x, py + y))
+    d.line(pts, fill=TEAL, width=3)
+    d.ellipse([px + 2, py + 27, px + 9, py + 34], fill=INK)
     ex = pts[-1]
-    d.ellipse([ex[0] - 2, ex[1] - 2, ex[0] + 3, ex[1] + 3], fill=VERMILION)
-    d.text((bx + 176, by + 1), "42.195 KM", font=F_BIG, fill=INK)
-    d.text((bx + 176, by + 16), "NAHA 09:00 · FUKUOKA 12:10 JST", font=F_LBL7,
-           fill=MUTED)
+    d.ellipse([ex[0] - 3, ex[1] - 3, ex[0] + 4, ex[1] + 4], fill=VERMILION)
+    d.text((px + 2, py + 44), "42.195 KM", font=font("serif_b", 15), fill=INK)
+    d.text((px + 2, py + 62), "NAHA 09:00", font=F_LBL7, fill=BODY)
+    d.text((px + 2, py + 70), "FUKUOKA 12:10", font=F_LBL7, fill=BODY)
 
 
-def v_slope(bx, by):
-    d.line([bx + 4, by + 3, bx + 150, by + 20], fill=INK, width=2)
-    for i, gx in enumerate([36, 78, 120]):
-        gy = by + 3 + (gx - 4) / 146 * 17
-        d.line([gx + bx - 4, gy - 6, gx + bx - 4, gy + 2],
-               fill=VERMILION if i % 2 == 0 else TEAL, width=2)
-        d.polygon([(gx + bx - 4, gy - 6), (gx + bx + 3, gy - 4),
-                   (gx + bx - 4, gy - 2)],
-                  fill=VERMILION if i % 2 == 0 else TEAL)
-    d.text((bx + 162, by + 1), "GIANT SLALOM", font=F_BIG, fill=INK)
-    d.text((bx + 162, by + 16), "SAT: HAASER 1:09.76 · +0.17", font=F_LBL7,
-           fill=MUTED)
+def v_slope(px, py):
+    d.line([px + 4, py + 6, px + 106, py + 52], fill=INK, width=3)
+    for i, gx in enumerate([28, 56, 84]):
+        gy = py + 6 + (gx - 4) / 102 * 46
+        col = VERMILION if i % 2 == 0 else TEAL
+        d.line([gx + px - 6, gy - 12, gx + px - 6, gy + 2], fill=col, width=3)
+        d.polygon([(gx + px - 6, gy - 12), (gx + px + 4, gy - 8),
+                   (gx + px - 6, gy - 4)], fill=col)
+    d.ellipse([px + 88, py + 40, px + 96, py + 48], fill=GOLD)
+    d.text((px + 2, py + 58), "GIANT SLALOM", font=F_BIG, fill=INK)
+    d.text((px + 2, py + 72), "SAT: HAASER 1:09.76", font=F_LBL7, fill=MUTED)
 
 
-def v_derbies(bx, by):
-    games = [("TOT–ARS", "16:30"), ("NEW–SUN", "14:00"), ("S04–BVB", "14:30")]
-    for i, (teams, tm) in enumerate(games):
-        x0 = bx + 2 + i * 97
-        d.rounded_rectangle([x0, by + 3, x0 + 92, by + 21], radius=9, fill=INK)
-        s = f"{teams} {tm}"
-        d.text((x0 + (92 - F_LBL.getlength(s)) / 2, by + 7), s, font=F_LBL,
+def v_derbies(px, py):
+    games = [("TOT – ARS", "16:30", TEAL), ("NEW – SUN", "14:00", VERMILION),
+             ("S04 – BVB", "14:30", PLUM)]
+    for i, (teams, tm, col) in enumerate(games):
+        yy = py + 4 + i * 24
+        d.rounded_rectangle([px + 2, yy, px + 108, yy + 20], radius=10, fill=col)
+        s = f"{teams} · {tm}"
+        d.text((px + 55 - F_LBL.getlength(s) / 2, yy + 5), s, font=F_LBL,
                fill=(255, 255, 255))
 
 
-def v_rally(bx, by):
-    pts = [(8, 14), (16, 5), (34, 4), (46, 9), (60, 5), (74, 8),
-           (78, 15), (62, 19), (44, 16), (32, 20), (18, 19)]
-    pts = [(bx + x, by + y) for x, y in pts]
-    d.line(pts + [pts[0]], fill=VERMILION, width=2)
-    d.ellipse([bx + 68, by + 5, bx + 74, by + 11], fill=GOLD)
-    d.text((bx + 88, by + 1), "ANCOL · FINAL DAY", font=F_BIG, fill=INK)
-    d.text((bx + 88, by + 16), "28 DRIVERS · 12 NATIONS · LOEB + KRISTOFFERSSON",
-           font=F_LBL7, fill=MUTED)
+def v_rally(px, py):
+    pts = [(10, 30), (22, 10), (46, 6), (62, 16), (84, 8), (100, 16),
+           (104, 32), (84, 42), (58, 36), (42, 44), (24, 42)]
+    pts = [(px + x, py + y) for x, y in pts]
+    d.line(pts + [pts[0]], fill=VERMILION, width=3)
+    d.ellipse([px + 92, py + 10, px + 100, py + 18], fill=GOLD)
+    d.text((px + 2, py + 50), "28 DRIVERS", font=F_BIG, fill=INK)
+    d.text((px + 2, py + 66), "12 NATIONS · ANCOL", font=F_LBL7, fill=MUTED)
 
 
-def v_aqi(bx, by):
+def v_aqi(px, py):
     cols = [(52, 160, 90), (240, 200, 60), (235, 130, 40), (200, 64, 42),
             (128, 30, 50)]
-    gx0, gx1 = bx + 2, bx + 178
+    gx0, gx1 = px + 4, px + 106
     for i, col in enumerate(cols):
-        d.rectangle([gx0 + i * (gx1 - gx0) / 5, by + 7,
-                     gx0 + (i + 1) * (gx1 - gx0) / 5, by + 15], fill=col)
+        d.rectangle([gx0 + i * (gx1 - gx0) / 5, py + 26,
+                     gx0 + (i + 1) * (gx1 - gx0) / 5, py + 40], fill=col)
     mx_ = gx0 + 393 / 500 * (gx1 - gx0)
-    d.polygon([(mx_ - 4, by + 1), (mx_ + 4, by + 1), (mx_, by + 6)], fill=INK)
-    d.line([mx_, by + 6, mx_, by + 16], fill=INK, width=2)
-    d.text((bx + 186, by + 0), "AQI 393", font=F_BIG, fill=VERMILION)
-    d.text((bx + 186, by + 16), "SAT · CHANDNI CHOWK", font=F_LBL7, fill=MUTED)
+    d.polygon([(mx_ - 5, py + 16), (mx_ + 5, py + 16), (mx_, py + 24)], fill=INK)
+    d.line([mx_, py + 24, mx_, py + 42], fill=INK, width=2)
+    d.text((px + 2, py + 44), "393", font=font("serif_b", 20), fill=VERMILION)
+    d.text((px + 52, py + 52), "AQI · SAT", font=F_LBL, fill=BODY)
+    d.text((px + 2, py + 66), "CHANDNI CHOWK", font=F_LBL7, fill=MUTED)
 
 
 VISUALS = {2: v_f1, 3: v_podiums, 4: v_knesset, 5: v_gambia, 6: v_bitcoin,
@@ -509,90 +518,103 @@ def build_map(mw, mh):
 
 # ---- page --------------------------------------------------------------------
 def main():
-    # masthead (identical system to v1)
-    center(6, "THE WORLD IN ONE DAY", F_KICK, VERMILION)
-    center(24, "SUNDAY 6 DECEMBER 2026", F_MAST, INK)
-    center(82, "BOLSONARO LEAVES HOSPITAL  ·  F1 FINALE AT YAS MARINA  ·  "
-               "LE PEN MEETS MELONI IN ROME", font("sans_b", 12), TEAL)
-    center(96, "23 STORIES FROM AROUND THE WORLD  ·  VERIFIED AGAINST WIRE ORIGINALS",
-           F_SUB, MUTED)
-    d.line([(MX, 110), (W - MX, 110)], fill=INK, width=2)
+    # masthead: dark petrol band, cream display type, coral rule
+    d.rectangle([0, 0, W, 104], fill=INK)
+    d.rectangle([0, 104, W, 108], fill=VERMILION)
+    kc = font("sans_b", 13)
+    d.text(((W - kc.getlength("THE WORLD IN ONE DAY")) / 2, 6),
+           "THE WORLD IN ONE DAY", font=kc, fill=GOLD)
+    cm = (W - F_MAST.getlength("SUNDAY 6 DECEMBER 2026")) / 2
+    d.text((cm, 22), "SUNDAY 6 DECEMBER 2026", font=F_MAST, fill=CREAM_TXT)
+    center(80, "BOLSONARO LEAVES HOSPITAL  ·  F1 FINALE AT YAS MARINA  ·  "
+               "LE PEN MEETS MELONI IN ROME", font("sans_b", 12), LIGHT_TXT)
 
-    # numbers strip
+    # numbers strip: dark band, gold figures
     n = len(NUMBERS)
     bw = (W - 2 * MX - (n - 1) * 8) // n
+    d.rounded_rectangle([MX, 114, W - MX, 154], radius=6, fill=PETROL2)
     for i, (val, lbl) in enumerate(NUMBERS):
-        x0 = MX + i * (bw + 8)
-        d.rectangle([x0, 114, x0 + bw, 156], fill=CARD_BG, outline=CARD_LINE)
-        center(117, val, F_NUM, VERMILION if i % 2 == 0 else INK, x0, x0 + bw)
-        center(140, lbl, F_NUMLBL, MUTED, x0, x0 + bw)
+        x0 = MX + 6 + i * (bw + 8)
+        center(117, val, F_NUM, GOLD if i % 2 == 0 else CREAM_TXT, x0, x0 + bw)
+        center(140, lbl, F_NUMLBL, LIGHT_TXT, x0, x0 + bw)
 
-    # lead card 1: text left, scene panel right
+    # lead card 1: text left, big scene panel right
     num, tag, head, deck, why, status = CARDS[0]
-    lx, ly, lw, lh = MX, 162, W - 2 * MX, 106
+    lx, ly, lw, lh = MX, 160, W - 2 * MX, 100
     d.rectangle([lx, ly, lx + lw, ly + lh], fill=CARD_BG, outline=CARD_LINE)
     d.rectangle([lx, ly, lx + lw, ly + 4], fill=VERMILION)
     badge(lx + 20, ly + 20, num, r=13)
     d.text((lx + 40, ly + 9), tag, font=font("sans_b", 10), fill=MUTED)
-    chip(lx + 640, ly + 9, status)
+    chip(lx + 600, ly + 9, status)
     d.text((lx + 40, ly + 21), head, font=F_HEAD1, fill=INK)
-    yy = ly + 44
-    for ln in fit(deck, F_DECK1, 600, 3, "card 1 deck"):
+    yy = ly + 45
+    for ln in fit(deck, F_DECK1, 566, 3, "card 1 deck"):
         d.text((lx + 10, yy), ln, font=F_DECK1, fill=BODY)
         yy += 14
-    d.text((lx + 10, ly + 88), "Why it matters: " + why, font=F_WHY1, fill=TEAL)
-    lead_scene(lx + 656, ly + 8, 312, 90)
+    wl = fit("Why it matters: " + why, F_WHY1, 566, 1, "card 1 why")
+    d.text((lx + 10, ly + 84), wl[0], font=F_WHY1, fill=TEAL)
+    lead_scene(lx + 622, ly + 8, 346, 84)
 
-    # grid cards 2-13: 3 columns x 4 rows, visual band at each foot
-    gx, gy = MX, 274
+    # grid cards 2-13: text left, big illustration panel right
+    gx, gy = MX, 266
     gw = (W - 2 * MX - 16) // 3
-    gh, gap = 112, 6
+    gh, gap = 126, 5
     for i in range(1, 13):
         num, tag, head, deck, why, status = CARDS[i]
         idx = i - 1
         col, row = idx % 3, idx // 3
         x0 = gx + col * (gw + 8)
         y0 = gy + row * (gh + gap)
+        accent = ACCENTS[(num - 2) % 4]
+        tint = TINTS[(num - 2) % 4]
         d.rectangle([x0, y0, x0 + gw, y0 + gh], fill=CARD_BG, outline=CARD_LINE)
-        d.rectangle([x0, y0, x0 + gw, y0 + 3], fill=TEAL if num % 2 else GOLD)
-        badge(x0 + 17, y0 + 15, num, r=9)
-        d.text((x0 + 32, y0 + 6), tag, font=F_TAG, fill=MUTED)
-        chip(x0 + gw - 8, y0 + 6, status)
-        d.text((x0 + 8, y0 + 24), head, font=F_HEAD, fill=INK)
-        yy = y0 + 40
-        for ln in fit(deck, F_DECK, gw - 16, 3, f"card {num} deck"):
+        d.rectangle([x0, y0, x0 + gw, y0 + 4], fill=accent)
+        badge(x0 + 17, y0 + 16, num, r=9)
+        d.text((x0 + 32, y0 + 7), tag, font=F_TAG, fill=MUTED)
+        chip(x0 + gw - 8, y0 + 7, status)
+        hl = fit(head, F_HEAD, gw - 16, 2, f"card {num} head")
+        for j, ln in enumerate(hl):
+            d.text((x0 + 8, y0 + 25 + j * 16), ln, font=F_HEAD, fill=INK)
+        yy = y0 + 44 + (len(hl) - 1) * 16
+        max_deck = 5 if len(hl) == 1 else 4
+        for ln in fit(deck, F_DECK, 186, max_deck, f"card {num} deck"):
             d.text((x0 + 8, yy), ln, font=F_DECK, fill=BODY)
             yy += 11
-        wl = fit("Why it matters: " + why, F_WHY, gw - 16, 1, f"card {num} why")
-        d.text((x0 + 8, y0 + 73), wl[0], font=F_WHY, fill=TEAL)
-        d.rounded_rectangle([x0 + 8, y0 + 85, x0 + gw - 8, y0 + 110], radius=4,
-                            fill=BAND, outline=BAND_LINE)
-        VISUALS[num](x0 + 12, y0 + 85)
+        # illustration panel: right side, most of the card height
+        px, py, pw, ph = x0 + gw - 122, y0 + 42, 114, 78
+        d.rounded_rectangle([px, py, px + pw, py + ph], radius=5, fill=tint,
+                            outline=BAND_LINE)
+        VISUALS[num](px + 1, py + 1)
+        wl = fit("Why: " + why, F_WHY, 186, 2, f"card {num} why")
+        wy = y0 + gh - 3 - len(wl) * 10
+        for ln in wl:
+            d.text((x0 + 8, wy), ln, font=F_WHY, fill=TEAL)
+            wy += 10
 
     # map + ALSO
-    sec_y = 746
+    sec_y = 795
     d.text((MX, sec_y), "WHERE IT HAPPENED", font=F_SECT, fill=INK)
     d.text((MX + 520, sec_y), "ALSO ON SUNDAY", font=F_SECT, fill=INK)
-    map_w, map_h = 480, 140
-    img.paste(build_map(map_w, map_h), (MX, sec_y + 20))
-    d.rectangle([MX, sec_y + 20, MX + map_w, sec_y + 20 + map_h],
+    map_w, map_h = 480, 100
+    img.paste(build_map(map_w, map_h), (MX, sec_y + 18))
+    d.rectangle([MX, sec_y + 18, MX + map_w, sec_y + 18 + map_h],
                 outline=CARD_LINE)
-    d.text((MX, sec_y + 164), "Numbers match the cards  ·  6 · Bitcoin trades worldwide",
+    d.text((MX, sec_y + 121), "Numbers match the cards  ·  6 · Bitcoin trades worldwide",
            font=F_MAPCAP, fill=MUTED)
-    ax, ay = MX + 520, sec_y + 22
+    ax, ay = MX + 520, sec_y + 20
     for place, text_ in ALSO:
         d.text((ax, ay), place + " — ", font=F_ALSO_B, fill=INK)
         tw = F_ALSO_B.getlength(place + " — ")
         d.text((ax + tw, ay), text_, font=F_ALSO, fill=BODY)
-        ay += 14
+        ay += 11.3
 
     # DATE CHECK footer
-    fy = 922
+    fy = 930
     d.line([(MX, fy), (W - MX, fy)], fill=INK, width=2)
-    d.text((MX, fy + 6), "DATE CHECK — LEFT OUT ON PURPOSE", font=F_FOOT_T,
+    d.text((MX, fy + 5), "DATE CHECK — LEFT OUT ON PURPOSE", font=F_FOOT_T,
            fill=VERMILION)
-    yy = fy + 23
-    for ln in fit(DATE_CHECK, F_FOOT, W - 2 * MX, 4, "date check"):
+    yy = fy + 22
+    for ln in fit(DATE_CHECK, F_FOOT, W - 2 * MX, 3, "date check"):
         d.text((MX, yy), ln, font=F_FOOT, fill=BODY)
         yy += 12
     d.text((MX, yy + 2), LEGEND, font=F_LEGEND, fill=MUTED)
