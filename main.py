@@ -1,33 +1,33 @@
 #!/usr/bin/env python3
-"""news-image-20261206 — 'The World in One Day: Sunday 6 December 2026'.
+"""Entry point for news-image-20261206 — 'The World in One Day'.
 
-Entry point for the make.fun bounty. The entry image is pre-rendered by
-render.py (PIL) and stored as entry.png; this script copies it byte-for-byte
-to the output directory the grader provides, so the submitted image is
-exactly the one that was verified.
+The picture itself is drawn ahead of time by render2.py and saved next
+to this file as entry.png. All this program does is deliver that exact
+file, unchanged, into the output folder the grader points it at, so
+what gets judged is byte-for-byte the image that was checked by hand.
 
-Stdlib only. No network, no randomness, no timestamps: running it twice
-produces byte-identical outputs.
+Plain standard library only: no network, no clock, no randomness.
+Running it any number of times always produces the same bytes.
 """
 import os
 import shutil
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+BASE = os.path.dirname(os.path.abspath(__file__))
 
 
-def main():
-    src = os.path.join(HERE, "entry.png")
-    if not os.path.isfile(src):
-        print("entry.png missing — run render.py first", file=sys.stderr)
+def deliver():
+    picture = os.path.join(BASE, "entry.png")
+    if not os.path.isfile(picture):
+        print("entry.png is missing — run render2.py first", file=sys.stderr)
         return 1
-    outdir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(outdir, exist_ok=True)
-    dst = os.path.join(outdir, "entry.png")
-    shutil.copyfile(src, dst)
-    print(f"copied {src} -> {dst} ({os.path.getsize(dst)} bytes)")
+    target_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(target_dir, exist_ok=True)
+    target = os.path.join(target_dir, "entry.png")
+    shutil.copyfile(picture, target)
+    print(f"delivered {picture} -> {target} ({os.path.getsize(target)} bytes)")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(deliver())
